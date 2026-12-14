@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" class="avgrund-ready"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+	<meta http-equiv="Cache-Control" content="no-transform">
+	<meta http-equiv="Cache-Control" content="no-siteapp">
+	<meta name="renderer" content="webkit">
+	<meta name="force-rendering" content="webkit">
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+	<title>在线订阅转换工具</title>
+
+
+
+</head>
+
+<body>
+
+	<div id="page" class="site">
+
+		
+        
+        
+            		
+	<div id="content" class="site-content">
+	
+		<link href="sub/styles.css" rel="stylesheet" type="text/css">
+
+<main class="subflow">
+  <section class="hero">
+    <h1>在线订阅转换工具 最新版</h1>
+    <p>粘贴订阅、选择客户端，一键生成适合 OpenClash / Mihomo / Surge / QuanX 等客户端使用的订阅链接。</p>
+  </section>
+
+  <section class="card">
+    <div class="intro-panel">
+      <div class="intro-main">
+        <strong>三步生成订阅</strong>
+        <span>系统会根据客户端自动选择新版或兼容转换方式，普通用户无需理解后端差异。</span>
+      </div>
+      <div class="protocol-chips" aria-label="支持的常见协议">
+        <span>SS</span><span>SSR</span><span>VMess</span><span>VLESS</span><span>Trojan</span><span>Hysteria / Hysteria2</span><span>TUIC</span><span>AnyTLS</span><span>Socks / Socks5</span><span>HTTP / HTTPS</span>
+      </div>
+    </div>
+
+    <div class="converter-flow">
+      <section class="step-card">
+        <div class="step-head">
+          <span class="step-index">1</span>
+          <div>
+            <h2>粘贴订阅链接</h2>
+            <p>支持订阅链接或节点链接，多个链接可每行一个。</p>
+          </div>
+        </div>
+        <textarea id="sourceUrl" placeholder="在这里粘贴订阅链接或节点链接"></textarea>
+        <div class="help">本页面不会保存订阅链接；生成后的订阅地址被客户端使用时，会发送给转换后端处理。</div>
+      </section>
+
+      <section class="step-card">
+        <div class="step-head">
+          <span class="step-index">2</span>
+          <div>
+            <h2>选择客户端</h2>
+            <p>新版客户端和兼容客户端会自动使用不同转换方式。</p>
+          </div>
+        </div>
+        <div class="field-stack">
+          <label class="field-label" for="clientType">客户端</label>
+          <select id="clientType"><optgroup label="推荐客户端（新协议支持更完整）"><option disabled="">推荐：适合 OpenClash / Mihomo / Clash Meta，新协议支持更完整</option><option value="0">OpenClash / Mihomo / Clash Meta</option><option value="1">Clash Verge Rev</option><option value="2">FlClash</option><option value="3">Nikki</option></optgroup><optgroup label="兼容客户端（老客户端按需选择）"><option disabled="">兼容：实际支持哪些协议取决于客户端本身</option><option value="4">Clash for Windows</option><option value="5">Clash for Android</option><option value="6">ClashR</option><option value="7">Surge 4/5</option><option value="8">Surge 3</option><option value="9">Quantumult X</option><option value="10">Quantumult</option><option value="11">Loon</option><option value="12">Surfboard</option><option value="13">Mellow</option><option value="14">sing-box</option><option value="15">V2Ray</option><option value="16">Shadowrocket / 通用混合</option><option value="17">Trojan</option><option value="18">SS</option><option value="19">SSD</option><option value="20">SSR</option><option value="21">SSR 订阅</option></optgroup></select>
+        </div>
+        <div id="remoteConfigRow" class="field-stack" style="display: grid;">
+          <label class="field-label" for="remoteConfig">转换模板</label>
+          <select id="remoteConfig"><optgroup label="Aethersailor 推荐模板"><option value="0">Aethersailor 标准模板 默认推荐 大多数用户使用</option><option value="1">Aethersailor 轻量模板 低性能路由器 精简分流使用</option><option value="2">Aethersailor 全分组模板 重度用户 精细化分流使用</option><option value="3">Aethersailor 大陆优化模板 大陆网络环境 特殊场景使用</option><option value="4">Aethersailor GFW 精简模板 基础代理分流 极简规则使用</option></optgroup></select>
+          <div id="remoteConfigHelp" class="help">新版客户端使用新版后端，推荐 Aethersailor 模板。</div>
+        </div>
+      </section>
+
+      <section class="advanced-card">
+        <div class="advanced-summary">
+          <div>
+            <h2>高级设置</h2>
+            <p>不懂可以保持默认，需要过滤节点或添加参数时再展开。</p>
+          </div>
+          <div class="advanced-toggle">
+            <button id="advancedToggle" class="btn small" type="button">展开高级设置</button>
+            <button id="addParam" class="btn small" type="button">添加自定义参数</button>
+          </div>
+        </div>
+
+        <div id="customParamBox" class="custom-param-box">
+          <div class="custom-param-title">自定义参数</div>
+          <div id="customParams" class="param-list"></div>
+        </div>
+
+        <div id="advancedPanel" class="advanced">
+          <div id="ruleProviderRow" class="form-row" style="display: grid;">
+            <div class="form-label">规则处理</div>
+            <div>
+              <label class="check"><input id="expandRulesets" type="checkbox"> 展开规则集</label>
+              <div class="help">默认不展开，匹配 SubConverter-Extended 的 proxy-provider 设计。</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="includeRemarks">Include</label>
+            <div><input id="includeRemarks" type="text" placeholder="节点名包含的关键字，支持正则"></div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="excludeRemarks">Exclude</label>
+            <div><input id="excludeRemarks" type="text" placeholder="节点名不包含的关键字，支持正则"></div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="filename">文件名</label>
+            <div><input id="filename" type="text" placeholder="可选，生成配置文件名"></div>
+          </div>
+
+          <div id="providerNameRow" class="form-row" style="display: grid;">
+            <label class="form-label" for="providerName">Provider 名称</label>
+            <div>
+              <input id="providerName" type="text" placeholder="仅 Clash / ClashR 订阅链接可用，例如 HK、Main、BoZai">
+              <div class="help">填写后会给每条 HTTP 订阅分别加上 provider:名称, 前缀；节点链接不会添加。</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="customConfig">自定义模板</label>
+            <div><input id="customConfig" type="url" placeholder="可选，填写后优先使用此远程配置 URL"></div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="customBackend">自定义后端</label>
+            <div>
+              <input id="customBackend" type="url" placeholder="可选，留空则自动选择本站推荐后端">
+              <div class="help">普通用户留空即可。填写完整 /sub 接口或后端根地址，会覆盖自动后端选择，请只使用自己信任的转换后端。</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-label">常用开关</div>
+            <div class="option-grid">
+              <label class="check"><input id="emoji" type="checkbox" checked=""> Emoji</label>
+              <label class="check"><input id="scv" type="checkbox" checked=""> 跳过证书验证</label>
+              <label class="check"><input id="udp" type="checkbox"> 启用 UDP</label>
+              <label class="check"><input id="appendType" type="checkbox"> 节点类型</label>
+              <label class="check"><input id="sort" type="checkbox"> 排序节点</label>
+              <label class="check"><input id="fdn" type="checkbox"> 过滤非法节点</label>
+              <label class="check"><input id="tfo" type="checkbox"> TCP Fast Open</label>
+              <label class="check"><input id="insert" type="checkbox"> 插入模式</label>
+              <label class="check" id="clashDohWrap" style="display: inline-flex;"><input id="clashDoh" type="checkbox"> Clash DoH</label>
+              <label class="check" id="surgeDohWrap" style="display: none;"><input id="surgeDoh" type="checkbox"> Surge DoH</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="step-card result-card">
+        <div class="step-head">
+          <span class="step-index">3</span>
+          <div>
+            <h2>生成订阅链接</h2>
+            <p>生成后会自动尝试复制，复制失败可手动复制。</p>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button id="generateBtn" class="btn primary" type="button">生成订阅链接</button>
+          <button id="clearBtn" class="btn" type="button">清空</button>
+        </div>
+        <div class="output-row">
+          <input id="resultUrl" type="text" readonly placeholder="生成后的订阅链接会显示在这里">
+          <button id="copyBtn" class="btn" type="button">复制链接</button>
+          <button id="downloadBtn" class="btn download" type="button" disabled>下载配置文件</button>
+        </div>
+        <div class="help">生成订阅链接后，可以复制链接，也可以下载转换后的配置文件。</div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <div id="error" class="error"></div>
+
+    <details class="seo-content">
+      <summary>订阅转换工具说明</summary>
+      <h2>支持的订阅转换客户端</h2>
+      <p>本工具适合 OpenClash、Mihomo、Clash Meta、Clash Verge Rev、FlClash、Nikki 等新版客户端，也兼容 Surge、Quantumult X、Loon、Surfboard、Shadowrocket、sing-box、V2Ray、Trojan、SS、SSR 等常见客户端。</p>
+      <h2>支持的主流协议</h2>
+      <p>常见协议包括 SS、SSR、VMess、VLESS、Trojan、Hysteria、Hysteria2、TUIC、AnyTLS、Socks/Socks5、HTTP/HTTPS 等。WireGuard、Snell、Mieru 等格式是否可用取决于转换后端与客户端支持情况；新协议建议优先选择 OpenClash / Mihomo / Clash Meta。</p>
+      <h2>使用说明</h2>
+      <p>粘贴订阅链接后选择客户端即可生成订阅地址。新版客户端会使用更适合 OpenClash / Mihomo 的转换方式，兼容客户端会自动使用更适合老客户端的转换方式。</p>
+    </details>
+
+    <div class="footer-note">兼容客户端能否使用新协议，取决于客户端本身支持情况。遇到新协议问题时，优先使用 OpenClash / Mihomo。</div>
+    <div style="border-top:1px solid #e5e7eb; color:#333; margin-top:2em; padding-top:1em;">
+	<h4 style="margin:0;">本地订阅转换工具：<a style="color:#0d68ec;" href="https://github.com/Aethersailor/SubConverter-Extended/releases/latest" target="_blank">点击下载>></a></h4>
+    <p style="margin:0;">自定义后端：http://127.0.0.1:25500</p>
+	</div>
+  </section>
+</main>
+
+<script src="sub/app.js"></script>
+
+</body>
+</html>
