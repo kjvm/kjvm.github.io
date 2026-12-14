@@ -1,5 +1,5 @@
-const MODERN_BACKEND = 'https://sub-server.v2rayssr.com/sub?';
-const LEGACY_BACKEND = 'https://sub-old.v2rayssr.com/sub?';
+const MODERN_BACKEND = 'https://api.asailor.org/sub?';
+const LEGACY_BACKEND = 'https://api.asailor.org/sub?';
 const RESERVED_CUSTOM_PARAMS = new Set([
   'target', 'url', 'ver', 'config', 'include', 'exclude', 'filename', 'insert',
   'emoji', 'list', 'tfo', 'scv', 'fdn', 'expand', 'sort', 'append_type', 'udp',
