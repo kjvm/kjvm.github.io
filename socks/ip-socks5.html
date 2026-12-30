@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>住宅IP 信息转 SOCKS5 节点链接工具</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #d1d5db;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 860px;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    .desc {
+      margin: 0 0 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+      background: #f9fafb;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+    .control-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+    input[type="text"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      width: 150px;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 700px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .box {
+      display: flex;
+      flex-direction: column;
+    }
+    .box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: normal;
+      color: var(--muted);
+    }
+    textarea {
+      width: 100%;
+      height: 280px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    textarea[readonly] {
+      background: #f9fafb;
+    }
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+    .status {
+      margin-left: auto;
+      font-size: 13px;
+      color: #059669;
+      align-self: center;
+    }
+	.zzip{margin: 2em 0; border-top:1px solid #eee; padding-top:1em;}
+	.zzip a{color: var(--text);}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>住宅IP 信息转 SOCKS5 节点链接</h1>
+    <p class="desc">支持单条或多行批量转换，纯本地浏览器运行，不会上传任何数据。</p>
+
+    <div class="controls">
+      <div class="control-item">
+        <label for="nodePrefix">节点名称：</label>
+        <input type="text" id="nodePrefix" value="美国住宅" placeholder="例如：美国" />
+      </div>
+      <div class="control-item">
+        <input type="checkbox" id="autoIndex" checked />
+        <label for="autoIndex">自动递增编号（如 美国住宅1、美国住宅2...）</label>
+      </div>
+      <div class="control-item">
+        <label for="startNum">起始编号：</label>
+        <input type="text" id="startNum" value="1" style="width: 60px;" />
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="box">
+        <div class="box-header">
+          <span>输入 IP 信息</span>
+          <span class="badge">格式：服务器:端口:用户名:密码</span>
+        </div>
+        <textarea id="inputArea" placeholder="每行一条，例如：&#10;192.0.2.10:1337:user01:pass01&#10;192.0.2.11:1337:user02:pass02"></textarea>
+      </div>
+
+      <div class="box">
+        <div class="box-header">
+          <span>转换结果</span>
+          <span class="badge" id="countBadge">共 0 条</span>
+        </div>
+        <textarea id="outputArea" readonly placeholder="转换后的 socks:// 链接将显示在这里..."></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" onclick="convert()">立即转换</button>
+      <button class="btn-secondary" onclick="copyResult()">一键复制结果</button>
+      <button class="btn-secondary" onclick="clearAll()">清空</button>
+      <span class="status" id="statusText"></span>
+    </div>
+    <div class="zzip">
+    住宅IP购买：<a href="https://uyyc.github.io/ISP" target="_blank">OnesProxy</a> | <a href="https://rola-ip.co/?code=1402XEGA" target="_blank">ROLA IP</a>
+    </div>
+  </div>
+
+  <script>
+    const inputArea = document.getElementById('inputArea');
+    const outputArea = document.getElementById('outputArea');
+    const nodePrefixInput = document.getElementById('nodePrefix');
+    const autoIndexCheckbox = document.getElementById('autoIndex');
+    const startNumInput = document.getElementById('startNum');
+    const countBadge = document.getElementById('countBadge');
+    const statusText = document.getElementById('statusText');
+
+    function showStatus(msg, isError = false) {
+      statusText.style.color = isError ? '#dc2626' : '#059669';
+      statusText.textContent = msg;
+      clearTimeout(window._statusTimer);
+      window._statusTimer = setTimeout(() => {
+        statusText.textContent = '';
+      }, 3000);
+    }
+
+    function convert() {
+      const rawLines = inputArea.value
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+
+      if (rawLines.length === 0) {
+        outputArea.value = '';
+        countBadge.textContent = '共 0 条';
+        showStatus('请先输入 IP 信息', true);
+        return;
+      }
+
+      const prefix = nodePrefixInput.value.trim();
+      const useIndex = autoIndexCheckbox.checked;
+      let currentNum = parseInt(startNumInput.value, 10);
+      if (isNaN(currentNum)) currentNum = 1;
+
+      const results = [];
+      let errorCount = 0;
+
+      rawLines.forEach((line) => {
+        const parts = line.split(':');
+        if (parts.length < 4) {
+          errorCount++;
+          results.push(`[格式错误] ${line}`);
+          return;
+        }
+        const host = parts[0].trim();
+        const port = parts[1].trim();
+        const user = encodeURIComponent(parts[2].trim());
+        // 防止密码本身包含冒号导致截断
+        const pass = encodeURIComponent(parts.slice(3).join(':').trim());
+
+        let tag = '';
+        if (prefix || useIndex) {
+          const name = useIndex ? `${prefix}${currentNum}` : prefix;
+          tag = `#${encodeURIComponent(name)}`;
+          if (useIndex) currentNum++;
+        }
+
+        results.push(`socks://${user}:${pass}@${host}:${port}${tag}`);
+      });
+
+      outputArea.value = results.join('\n');
+      const validCount = rawLines.length - errorCount;
+      countBadge.textContent = `共 ${validCount} 条`;
+
+      if (errorCount > 0) {
+        showStatus(`转换完成，其中 ${errorCount} 行格式有误`, true);
+      } else {
+        showStatus(`成功转换 ${validCount} 条链接`);
+      }
+    }
+
+    async function copyResult() {
+      const text = outputArea.value;
+      if (!text) {
+        showStatus('没有可复制的内容', true);
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showStatus('已复制到剪贴板');
+      } catch (e) {
+        outputArea.select();
+        document.execCommand('copy');
+        showStatus('已复制到剪贴板');
+      }
+    }
+
+    function clearAll() {
+      inputArea.value = '';
+      outputArea.value = '';
+      countBadge.textContent = '共 0 条';
+      statusText.textContent = '';
+    }
+
+    // 输入或修改配置时自动实时转换
+    inputArea.addEventListener('input', convert);
+    nodePrefixInput.addEventListener('input', () => { if (inputArea.value.trim()) convert(); });
+    autoIndexCheckbox.addEventListener('change', () => { if (inputArea.value.trim()) convert(); });
+    startNumInput.addEventListener('input', () => { if (inputArea.value.trim()) convert(); });
+  </script>
+</body>
+</html>
